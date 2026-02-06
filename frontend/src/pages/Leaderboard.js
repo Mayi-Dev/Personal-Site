@@ -104,6 +104,18 @@ const Leaderboard = () => {
               onCheckedChange={(checked) => setRankBy(checked ? 'bottles' : 'value')}
             />
           </div>
+
+          <div className="flex items-center gap-3 bg-background px-4 py-2 rounded-lg">
+            <Label htmlFor="scheduled-toggle" className="text-sm">
+              {scheduledOnly ? 'Scheduled Only' : 'All'}
+            </Label>
+            <Switch
+              id="scheduled-toggle"
+              data-testid="scheduled-toggle"
+              checked={scheduledOnly}
+              onCheckedChange={setScheduledOnly}
+            />
+          </div>
         </div>
       </div>
 
