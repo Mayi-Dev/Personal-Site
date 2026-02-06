@@ -119,40 +119,32 @@ const Leaderboard = () => {
         </div>
       </div>
 
-      {/* Leaderboard Table */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="bg-card rounded-lg border border-white/5 overflow-hidden"
-        data-testid="leaderboard-table"
-      >
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-background border-b border-white/5">
-              <tr>
-                <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Rank</th>
-                <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Ambassador</th>
-                <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Role</th>
-                <th className="px-6 py-4 text-right text-sm font-semibold text-foreground">Bottles</th>
-                <th className="px-6 py-4 text-right text-sm font-semibold text-foreground">Value</th>
-                <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Progress</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/5">
-              {loading ? (
+      {/* Leaderboard Table - Scheduled Ambassadors */}
+      {!scheduledOnly && scheduledAmbassadors.length > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-card rounded-lg border border-white/5 overflow-hidden mb-6"
+          data-testid="scheduled-leaderboard"
+        >
+          <div className="px-6 py-4 bg-primary/10 border-b border-white/5">
+            <h3 className="font-semibold text-foreground">Scheduled Ambassadors ({scheduledAmbassadors.length})</h3>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-background border-b border-white/5">
                 <tr>
-                  <td colSpan="6" className="px-6 py-8 text-center text-muted-foreground">
-                    Loading...
-                  </td>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Rank</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Ambassador</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Role</th>
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-foreground">Shifts</th>
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-foreground">Bottles</th>
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-foreground">Value</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Progress</th>
                 </tr>
-              ) : filteredLeaderboard.length === 0 ? (
-                <tr>
-                  <td colSpan="6" className="px-6 py-8 text-center text-muted-foreground">
-                    No ambassadors found
-                  </td>
-                </tr>
-              ) : (
-                filteredLeaderboard.map((ambassador) => (
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {scheduledAmbassadors.map((ambassador) => (
                   <tr 
                     key={ambassador.ambassador_id}
                     data-testid={`ambassador-row-${ambassador.rank}`}
@@ -164,6 +156,85 @@ const Leaderboard = () => {
                       <span className={`inline-flex items-center justify-center w-10 h-10 rounded-full font-bold text-sm ${
                         getRankBadge(ambassador.rank)
                       }`}>
+                        {ambassador.rank}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div>
+                        <p className="font-medium text-foreground">{ambassador.name}</p>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-secondary text-secondary-foreground">
+                        {ambassador.role}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      <p className="font-medium text-primary">{ambassador.shifts_scheduled || 0}</p>
+                      <p className="text-xs text-muted-foreground">shifts</p>
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      <p className="font-medium text-foreground">{ambassador.bottles_week}</p>
+                      <p className="text-xs text-muted-foreground">of {ambassador.target_bottles_weekly}</p>
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      <p className="font-medium text-foreground">{formatCurrency(ambassador.value_week)}</p>
+                      <p className="text-xs text-muted-foreground">{formatCurrency(ambassador.target_value_weekly)}</p>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <Progress 
+                            value={Math.min(ambassador.value_progress, 100)} 
+                            className="flex-1 h-2"
+                          />
+                          <span className="text-xs font-medium text-muted-foreground min-w-12 text-right">
+                            {Math.round(ambassador.value_progress)}%
+                          </span>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </motion.div>
+      )}
+
+      {/* Leaderboard Table - Unscheduled Ambassadors */}
+      {!scheduledOnly && unscheduledAmbassadors.length > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="bg-card rounded-lg border border-white/5 overflow-hidden"
+          data-testid="unscheduled-leaderboard"
+        >
+          <div className="px-6 py-4 bg-muted border-b border-white/5">
+            <h3 className="font-semibold text-muted-foreground">Not Scheduled This Week ({unscheduledAmbassadors.length})</h3>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-background border-b border-white/5">
+                <tr>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Rank</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Ambassador</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Role</th>
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-foreground">Bottles</th>
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-foreground">Value</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Progress</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {unscheduledAmbassadors.map((ambassador) => (
+                  <tr 
+                    key={ambassador.ambassador_id}
+                    data-testid={`unscheduled-row-${ambassador.rank}`}
+                    className="hover:bg-background/50 transition-colors opacity-60"
+                  >
+                    <td className="px-6 py-4">
+                      <span className="inline-flex items-center justify-center w-10 h-10 rounded-full font-bold text-sm bg-secondary text-secondary-foreground">
                         {ambassador.rank}
                       </span>
                     </td>
@@ -199,12 +270,106 @@ const Leaderboard = () => {
                       </div>
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </motion.div>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </motion.div>
+      )}
+
+      {/* Single Leaderboard Table (when scheduled_only filter is on) */}
+      {scheduledOnly && (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-card rounded-lg border border-white/5 overflow-hidden"
+          data-testid="leaderboard-table"
+        >
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-background border-b border-white/5">
+                <tr>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Rank</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Ambassador</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Role</th>
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-foreground">Shifts</th>
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-foreground">Bottles</th>
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-foreground">Value</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Progress</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {loading ? (
+                  <tr>
+                    <td colSpan="7" className="px-6 py-8 text-center text-muted-foreground">
+                      Loading...
+                    </td>
+                  </tr>
+                ) : filteredLeaderboard.length === 0 ? (
+                  <tr>
+                    <td colSpan="7" className="px-6 py-8 text-center text-muted-foreground">
+                      No scheduled ambassadors found
+                    </td>
+                  </tr>
+                ) : (
+                  filteredLeaderboard.map((ambassador) => (
+                    <tr 
+                      key={ambassador.ambassador_id}
+                      data-testid={`ambassador-row-${ambassador.rank}`}
+                      className={`hover:bg-background/50 transition-colors ${
+                        ambassador.rank <= 3 ? 'bg-primary/5' : ''
+                      }`}
+                    >
+                      <td className="px-6 py-4">
+                        <span className={`inline-flex items-center justify-center w-10 h-10 rounded-full font-bold text-sm ${
+                          getRankBadge(ambassador.rank)
+                        }`}>
+                          {ambassador.rank}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div>
+                          <p className="font-medium text-foreground">{ambassador.name}</p>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-secondary text-secondary-foreground">
+                          {ambassador.role}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-right">
+                        <p className="font-medium text-primary">{ambassador.shifts_scheduled || 0}</p>
+                        <p className="text-xs text-muted-foreground">shifts</p>
+                      </td>
+                      <td className="px-6 py-4 text-right">
+                        <p className="font-medium text-foreground">{ambassador.bottles_week}</p>
+                        <p className="text-xs text-muted-foreground">of {ambassador.target_bottles_weekly}</p>
+                      </td>
+                      <td className="px-6 py-4 text-right">
+                        <p className="font-medium text-foreground">{formatCurrency(ambassador.value_week)}</p>
+                        <p className="text-xs text-muted-foreground">{formatCurrency(ambassador.target_value_weekly)}</p>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="space-y-2">
+                          <div className="flex items-center gap-2">
+                            <Progress 
+                              value={Math.min(ambassador.value_progress, 100)} 
+                              className="flex-1 h-2"
+                            />
+                            <span className="text-xs font-medium text-muted-foreground min-w-12 text-right">
+                              {Math.round(ambassador.value_progress)}%
+                            </span>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </motion.div>
+      )}
     </div>
   );
 };
