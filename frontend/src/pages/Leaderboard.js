@@ -61,11 +61,23 @@ const Leaderboard = () => {
   return (
     <div className="min-h-screen p-8" data-testid="leaderboard-page">
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-4xl font-outfit font-bold text-foreground mb-2" data-testid="leaderboard-title">
-          Leaderboard
-        </h1>
-        <p className="text-muted-foreground">Ambassador rankings and performance</p>
+      <div className="mb-8 flex justify-between items-center">
+        <div>
+          <h1 className="text-4xl font-outfit font-bold text-foreground mb-2" data-testid="leaderboard-title">
+            Leaderboard
+          </h1>
+          <p className="text-muted-foreground">Ambassador rankings and performance</p>
+        </div>
+        
+        <Button 
+          onClick={handleExport}
+          data-testid="export-leaderboard-button"
+          variant="outline"
+          className="border-white/10 hover:bg-background"
+        >
+          <Download size={16} className="mr-2" />
+          Export CSV
+        </Button>
       </div>
 
       {/* Filters */}
