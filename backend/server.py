@@ -638,16 +638,16 @@ async def get_weekly_comparison(week_start_date: str, current_user: User = Depen
     # Get ambassadors
     ambassadors = await db.ambassadors.find({"active": True}, {"_id": 0}).to_list(1000)
     
-    # Get entries for both weeks
+    # Get entries for both weeks with projection
     current_entries = await db.weekly_sales_entries.find(
         {"week_start_date": week_start_date},
-        {"_id": 0}
-    ).to_list(10000)
+        {"_id": 0, "ambassador_id": 1, "total_value_zar": 1, "quantity": 1}
+    ).to_list(None)
     
     previous_entries = await db.weekly_sales_entries.find(
         {"week_start_date": previous_week_str},
-        {"_id": 0}
-    ).to_list(10000)
+        {"_id": 0, "ambassador_id": 1, "total_value_zar": 1, "quantity": 1}
+    ).to_list(None)
     
     # Calculate stats
     def calc_stats(entries):
