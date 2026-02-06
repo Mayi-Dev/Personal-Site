@@ -51,6 +51,13 @@ const Leaderboard = () => {
     return 'bg-secondary text-secondary-foreground';
   };
 
+  const handleExport = () => {
+    const exportData = prepareLeaderboardExport(filteredLeaderboard);
+    const weekLabel = new Date(selectedWeek).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    exportToCSV(exportData, `leaderboard_${weekLabel}`);
+    toast.success('Leaderboard exported successfully!');
+  };
+
   return (
     <div className="min-h-screen p-8" data-testid="leaderboard-page">
       {/* Header */}
