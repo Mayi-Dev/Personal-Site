@@ -9,6 +9,7 @@ import Overview from './pages/Overview';
 import Leaderboard from './pages/Leaderboard';
 import AmbassadorProfiles from './pages/AmbassadorProfiles';
 import WeeklyComparison from './pages/WeeklyComparison';
+import HistoricalComparison from './pages/HistoricalComparison';
 import DataInput from './pages/DataInput';
 import Settings from './pages/Settings';
 import Layout from './components/Layout';
