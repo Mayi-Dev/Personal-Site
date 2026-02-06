@@ -517,8 +517,15 @@ async def get_leaderboard(week_start_date: str, rank_by: str = "value", schedule
 
 @api_router.get("/analytics/trends")
 async def get_trends(weeks: int = 6, current_user: User = Depends(get_current_user)):
-    # Get all sales entries
-    all_entries = await db.weekly_sales_entries.find({}, {"_id": 0}).to_list(10000)
+    # Calculate cutoff date for fetching only required weeks
+    from datetime import timedelta
+    cutoff_date = (datetime.now(timezone.utc) - timedelta(weeks=weeks)).date().isoformat()
+    
+    # Get entries only from the cutoff date with projection
+    all_entries = await db.weekly_sales_entries.find(
+        {"week_start_date": {"$gte": cutoff_date}},
+        {"_id": 0, "week_start_date": 1, "total_value_zar": 1, "quantity": 1}
+    ).to_list(None)
     
     # Group by week
     week_stats = {}
