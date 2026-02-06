@@ -63,6 +63,16 @@ const AmbassadorProfiles = () => {
     ? (profileData.current_week_bottles / selectedAmbassador.target_bottles_weekly * 100)
     : 0;
 
+  const handleExport = () => {
+    if (!profileData || !selectedAmbassador) {
+      toast.error('No data to export');
+      return;
+    }
+    const exportData = prepareAmbassadorProfileExport(profileData, selectedAmbassador.name);
+    exportToCSV(exportData, `${selectedAmbassador.name.replace(/\s/g, '_')}_profile`);
+    toast.success('Profile exported successfully!');
+  };
+
   return (
     <div className="min-h-screen p-8" data-testid="ambassador-profiles-page">
       {/* Header */}
