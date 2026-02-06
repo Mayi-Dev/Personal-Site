@@ -312,6 +312,88 @@ async def delete_sales_entry(entry_id: str, current_user: User = Depends(get_cur
         raise HTTPException(status_code=404, detail="Entry not found")
     return {"message": "Entry deleted"}
 
+# ============ Shift Schedule Routes ============
+@api_router.post("/schedules", response_model=ShiftSchedule)
+async def create_schedule(schedule: ShiftScheduleCreate, current_user: User = Depends(get_current_user)):
+    # Check if schedule already exists for this week and ambassador
+    existing = await db.shift_schedules.find_one({
+        "week_start_date": schedule.week_start_date,
+        "ambassador_id": schedule.ambassador_id
+    }, {"_id": 0})
+    
+    if existing:
+        raise HTTPException(status_code=400, detail="Schedule already exists for this week and ambassador")
+    
+    schedule_obj = ShiftSchedule(**schedule.model_dump())
+    doc = schedule_obj.model_dump()
+    await db.shift_schedules.insert_one(doc)
+    return schedule_obj
+
+@api_router.get("/schedules", response_model=List[ShiftSchedule])
+async def get_schedules(week_start_date: Optional[str] = None, ambassador_id: Optional[str] = None, current_user: User = Depends(get_current_user)):
+    query = {}
+    if week_start_date:
+        query["week_start_date"] = week_start_date
+    if ambassador_id:
+        query["ambassador_id"] = ambassador_id
+    
+    schedules = await db.shift_schedules.find(query, {"_id": 0}).to_list(10000)
+    return schedules
+
+@api_router.put("/schedules/{schedule_id}", response_model=ShiftSchedule)
+async def update_schedule(schedule_id: str, update_data: ShiftScheduleUpdate, current_user: User = Depends(get_current_user)):
+    update_dict = {k: v for k, v in update_data.model_dump().items() if v is not None}
+    if not update_dict:
+        raise HTTPException(status_code=400, detail="No fields to update")
+    
+    result = await db.shift_schedules.update_one(
+        {"schedule_id": schedule_id},
+        {"$set": update_dict}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Schedule not found")
+    
+    schedule = await db.shift_schedules.find_one({"schedule_id": schedule_id}, {"_id": 0})
+    return schedule
+
+@api_router.delete("/schedules/{schedule_id}")
+async def delete_schedule(schedule_id: str, current_user: User = Depends(get_current_user)):
+    result = await db.shift_schedules.delete_one({"schedule_id": schedule_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Schedule not found")
+    return {"message": "Schedule deleted"}
+
+# Bulk create schedules for a week
+@api_router.post("/schedules/bulk")
+async def create_bulk_schedules(schedules: List[ShiftScheduleCreate], current_user: User = Depends(get_current_user)):
+    created_schedules = []
+    
+    for schedule_data in schedules:
+        # Check if already exists
+        existing = await db.shift_schedules.find_one({
+            "week_start_date": schedule_data.week_start_date,
+            "ambassador_id": schedule_data.ambassador_id
+        }, {"_id": 0})
+        
+        if existing:
+            # Update existing
+            await db.shift_schedules.update_one(
+                {
+                    "week_start_date": schedule_data.week_start_date,
+                    "ambassador_id": schedule_data.ambassador_id
+                },
+                {"$set": {"shifts_scheduled": schedule_data.shifts_scheduled}}
+            )
+            created_schedules.append(ShiftSchedule(**{**existing, "shifts_scheduled": schedule_data.shifts_scheduled}))
+        else:
+            # Create new
+            schedule_obj = ShiftSchedule(**schedule_data.model_dump())
+            doc = schedule_obj.model_dump()
+            await db.shift_schedules.insert_one(doc)
+            created_schedules.append(schedule_obj)
+    
+    return created_schedules
+
 # ============ Analytics Routes ============
 @api_router.get("/analytics/overview")
 async def get_overview_analytics(week_start_date: str, current_user: User = Depends(get_current_user)):
