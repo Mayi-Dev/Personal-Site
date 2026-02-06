@@ -118,6 +118,22 @@ class WeeklySalesEntryCreate(BaseModel):
 class BulkSalesEntry(BaseModel):
     entries: List[WeeklySalesEntryCreate]
 
+# ============ Shift Schedule Models ============
+class ShiftSchedule(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    schedule_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    week_start_date: str  # ISO date string (Monday)
+    ambassador_id: str
+    shifts_scheduled: int  # Number of shifts scheduled for the week
+
+class ShiftScheduleCreate(BaseModel):
+    week_start_date: str
+    ambassador_id: str
+    shifts_scheduled: int
+
+class ShiftScheduleUpdate(BaseModel):
+    shifts_scheduled: Optional[int] = None
+
 # ============ Auth Helpers ============
 def verify_password(plain_password, hashed_password):
     return pwd_context.verify(plain_password, hashed_password)
