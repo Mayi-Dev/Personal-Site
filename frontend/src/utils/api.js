@@ -152,3 +152,44 @@ export const getAvailableWeeks = async () => {
   });
   return response.data;
 };
+
+// Schedules
+export const getSchedules = async (weekStartDate, ambassadorId) => {
+  const params = {};
+  if (weekStartDate) params.week_start_date = weekStartDate;
+  if (ambassadorId) params.ambassador_id = ambassadorId;
+  
+  const response = await axios.get(`${API}/schedules`, {
+    headers: getAuthHeaders(),
+    params
+  });
+  return response.data;
+};
+
+export const createSchedule = async (data) => {
+  const response = await axios.post(`${API}/schedules`, data, {
+    headers: getAuthHeaders()
+  });
+  return response.data;
+};
+
+export const createBulkSchedules = async (schedules) => {
+  const response = await axios.post(`${API}/schedules/bulk`, schedules, {
+    headers: getAuthHeaders()
+  });
+  return response.data;
+};
+
+export const updateSchedule = async (scheduleId, data) => {
+  const response = await axios.put(`${API}/schedules/${scheduleId}`, data, {
+    headers: getAuthHeaders()
+  });
+  return response.data;
+};
+
+export const deleteSchedule = async (scheduleId) => {
+  const response = await axios.delete(`${API}/schedules/${scheduleId}`, {
+    headers: getAuthHeaders()
+  });
+  return response.data;
+};
