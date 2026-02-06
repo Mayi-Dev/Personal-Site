@@ -708,9 +708,9 @@ async def get_weekly_comparison(week_start_date: str, current_user: User = Depen
 # ============ Utility Routes ============
 @api_router.get("/weeks")
 async def get_available_weeks(current_user: User = Depends(get_current_user)):
-    entries = await db.weekly_sales_entries.find({}, {"_id": 0, "week_start_date": 1}).to_list(10000)
-    weeks = list(set([entry["week_start_date"] for entry in entries]))
-    weeks.sort(reverse=True)
+    # Use MongoDB distinct() for efficient unique value retrieval
+    weeks = await db.weekly_sales_entries.distinct("week_start_date")
+    weeks = sorted(list(set(weeks)), reverse=True)
     return weeks
 
 # Include the router
