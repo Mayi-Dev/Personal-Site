@@ -177,19 +177,77 @@ const AmbassadorProfiles = () => {
                         <p className="text-xs text-muted-foreground mt-1">
                           {formatDate(profileData.best_week.week)}
                         </p>
+                        {profileData.best_week.shifts > 0 && (
+                          <p className="text-xs text-primary mt-1">
+                            {formatCurrency(profileData.best_week.value / profileData.best_week.shifts)}/shift
+                          </p>
+                        )}
                       </>
                     ) : (
                       <p className="text-2xl font-bold text-foreground">N/A</p>
                     )}
                   </div>
                 </div>
+
+                {/* Efficiency Metrics */}
+                {profileData?.current_week_shifts > 0 && (
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 pt-4 border-t border-white/5">
+                    <div className="text-center">
+                      <p className="text-sm text-muted-foreground mb-1">Shifts This Week</p>
+                      <p className="text-xl font-bold text-primary">{profileData.current_week_shifts}</p>
+                    </div>
+                    <div className="text-center">
+                      <p className="text-sm text-muted-foreground mb-1">Value per Shift</p>
+                      <p className="text-xl font-bold text-foreground">
+                        {formatCurrency(profileData.current_week_value / profileData.current_week_shifts)}
+                      </p>
+                    </div>
+                    <div className="text-center">
+                      <p className="text-sm text-muted-foreground mb-1">Bottles per Shift</p>
+                      <p className="text-xl font-bold text-foreground">
+                        {(profileData.current_week_bottles / profileData.current_week_shifts).toFixed(1)}
+                      </p>
+                    </div>
+                  </div>
+                )}
               </motion.div>
+
+              {/* Schedule History */}
+              {profileData?.schedule_history && profileData.schedule_history.length > 0 && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.15 }}
+                  className="bg-card p-6 rounded-lg border border-white/5 card-hover"
+                  data-testid="schedule-history"
+                >
+                  <h3 className="text-xl font-outfit font-semibold text-foreground mb-6">
+                    Schedule History
+                  </h3>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {profileData.schedule_history.slice(0, 8).map((schedule) => (
+                      <div 
+                        key={schedule.schedule_id}
+                        className="bg-background/50 p-4 rounded-lg text-center"
+                      >
+                        <p className="text-xs text-muted-foreground mb-2">
+                          {formatDate(schedule.week_start_date)}
+                        </p>
+                        <p className="text-2xl font-bold text-primary">
+                          {schedule.shifts_scheduled}
+                        </p>
+                        <p className="text-xs text-muted-foreground">shifts</p>
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
 
               {/* Trend Chart */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 }}
+                transition={{ delay: 0.2 }}
                 className="bg-card p-6 rounded-lg border border-white/5 card-hover"
                 data-testid="profile-trend-chart"
               >
