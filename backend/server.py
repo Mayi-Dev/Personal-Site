@@ -446,9 +446,18 @@ async def get_overview_analytics(week_start_date: str, current_user: User = Depe
     }
 
 @api_router.get("/analytics/leaderboard")
-async def get_leaderboard(week_start_date: str, rank_by: str = "value", current_user: User = Depends(get_current_user)):
+async def get_leaderboard(week_start_date: str, rank_by: str = "value", scheduled_only: bool = False, current_user: User = Depends(get_current_user)):
     # Get all ambassadors
     ambassadors = await db.ambassadors.find({"active": True}, {"_id": 0}).to_list(1000)
+    
+    # Get schedules for the week if filtering by scheduled
+    schedules = {}
+    if scheduled_only:
+        schedule_list = await db.shift_schedules.find(
+            {"week_start_date": week_start_date},
+            {"_id": 0}
+        ).to_list(1000)
+        schedules = {s["ambassador_id"]: s["shifts_scheduled"] for s in schedule_list}
     
     # Get entries for the week
     entries = await db.weekly_sales_entries.find(
@@ -469,7 +478,13 @@ async def get_leaderboard(week_start_date: str, rank_by: str = "value", current_
     leaderboard = []
     for ambassador in ambassadors:
         amb_id = ambassador["ambassador_id"]
+        
+        # If scheduled_only filter is on, skip unscheduled ambassadors
+        if scheduled_only and amb_id not in schedules:
+            continue
+        
         stats = ambassador_stats.get(amb_id, {"value": 0, "bottles": 0})
+        shifts = schedules.get(amb_id, 0) if schedules else 0
         
         leaderboard.append({
             "ambassador_id": amb_id,
@@ -481,6 +496,8 @@ async def get_leaderboard(week_start_date: str, rank_by: str = "value", current_
             "target_value_weekly": ambassador["target_value_weekly"],
             "bottles_progress": (stats["bottles"] / ambassador["target_bottles_weekly"] * 100) if ambassador["target_bottles_weekly"] > 0 else 0,
             "value_progress": (stats["value"] / ambassador["target_value_weekly"] * 100) if ambassador["target_value_weekly"] > 0 else 0,
+            "shifts_scheduled": shifts,
+            "is_scheduled": amb_id in schedules if schedules else False
         })
     
     # Sort by rank_by
