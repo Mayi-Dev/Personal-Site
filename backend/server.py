@@ -497,7 +497,9 @@ async def get_leaderboard(week_start_date: str, rank_by: str = "value", schedule
             "bottles_progress": (stats["bottles"] / ambassador["target_bottles_weekly"] * 100) if ambassador["target_bottles_weekly"] > 0 else 0,
             "value_progress": (stats["value"] / ambassador["target_value_weekly"] * 100) if ambassador["target_value_weekly"] > 0 else 0,
             "shifts_scheduled": shifts,
-            "is_scheduled": amb_id in schedules if schedules else False
+            "is_scheduled": amb_id in schedules if schedules else False,
+            "value_per_shift": (stats["value"] / shifts) if shifts > 0 else 0,
+            "bottles_per_shift": (stats["bottles"] / shifts) if shifts > 0 else 0
         })
     
     # Sort by rank_by
