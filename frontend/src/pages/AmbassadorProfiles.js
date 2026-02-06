@@ -76,11 +76,25 @@ const AmbassadorProfiles = () => {
   return (
     <div className="min-h-screen p-8" data-testid="ambassador-profiles-page">
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-4xl font-outfit font-bold text-foreground mb-2" data-testid="profiles-title">
-          Ambassador Profiles
-        </h1>
-        <p className="text-muted-foreground">Individual performance tracking</p>
+      <div className="mb-8 flex justify-between items-center">
+        <div>
+          <h1 className="text-4xl font-outfit font-bold text-foreground mb-2" data-testid="profiles-title">
+            Ambassador Profiles
+          </h1>
+          <p className="text-muted-foreground">Individual performance tracking</p>
+        </div>
+        
+        {selectedAmbassador && (
+          <Button 
+            onClick={handleExport}
+            data-testid="export-profile-button"
+            variant="outline"
+            className="border-white/10 hover:bg-background"
+          >
+            <Download size={16} className="mr-2" />
+            Export CSV
+          </Button>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
