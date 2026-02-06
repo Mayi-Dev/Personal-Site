@@ -557,11 +557,14 @@ async def get_ambassador_profile(ambassador_id: str, current_user: User = Depend
     if not ambassador:
         raise HTTPException(status_code=404, detail="Ambassador not found")
     
-    # Get all entries for this ambassador
+    # Get entries for this ambassador from last 6 months only
+    from datetime import timedelta
+    cutoff_date = (datetime.now(timezone.utc) - timedelta(weeks=26)).date().isoformat()
+    
     entries = await db.weekly_sales_entries.find(
-        {"ambassador_id": ambassador_id},
-        {"_id": 0}
-    ).to_list(10000)
+        {"ambassador_id": ambassador_id, "week_start_date": {"$gte": cutoff_date}},
+        {"_id": 0, "week_start_date": 1, "total_value_zar": 1, "quantity": 1}
+    ).to_list(None)
     
     # Get schedule history
     schedules = await db.shift_schedules.find(
