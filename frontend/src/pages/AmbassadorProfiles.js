@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Award, TrendingUp, Target } from 'lucide-react';
+import { Award, TrendingUp, Target, Download } from 'lucide-react';
 import { getAmbassadors, getAmbassadorProfile } from '../utils/api';
 import { formatCurrency, formatDate } from '../utils/dates';
+import { exportToCSV, prepareAmbassadorProfileExport } from '../utils/export';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
+import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
 
 const AmbassadorProfiles = () => {
