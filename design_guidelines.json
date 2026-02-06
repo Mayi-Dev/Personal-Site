@@ -1,0 +1,197 @@
+{
+  "design_system": {
+    "identity": {
+      "name": "Tempo Ambassadors Performance",
+      "tone": "Elite, High-Performance, Luxurious, Precision",
+      "archetype": "The Performance Pro (Luxury Edition)",
+      "theme_mode": "dark"
+    },
+    "typography": {
+      "fonts": {
+        "headings": "Outfit, sans-serif",
+        "body": "Inter, sans-serif",
+        "mono": "JetBrains Mono, monospace"
+      },
+      "scale": {
+        "h1": "text-4xl md:text-5xl font-bold tracking-tight",
+        "h2": "text-3xl font-semibold tracking-tight",
+        "h3": "text-2xl font-semibold",
+        "body_large": "text-lg leading-relaxed",
+        "body": "text-base leading-relaxed text-muted-foreground",
+        "caption": "text-sm text-muted-foreground tracking-wide uppercase"
+      },
+      "import_url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;700;900&display=swap"
+    },
+    "colors": {
+      "palette": {
+        "background": {
+          "base": "hsl(220 15% 6%)",
+          "card": "hsl(220 15% 10%)",
+          "popover": "hsl(220 15% 10%)"
+        },
+        "primary": {
+          "base": "hsl(45 70% 55%)",
+          "foreground": "hsl(220 15% 6%)",
+          "hover": "hsl(45 70% 65%)"
+        },
+        "secondary": {
+          "base": "hsl(220 15% 16%)",
+          "foreground": "hsl(0 0% 98%)"
+        },
+        "muted": {
+          "base": "hsl(220 15% 16%)",
+          "foreground": "hsl(220 10% 65%)"
+        },
+        "accent": {
+          "base": "hsl(220 15% 16%)",
+          "foreground": "hsl(45 70% 55%)"
+        },
+        "border": "hsl(220 15% 16%)",
+        "input": "hsl(220 15% 16%)",
+        "ring": "hsl(45 70% 55%)"
+      },
+      "charts": {
+        "palette": [
+          "#D4AF37",
+          "#E2E8F0",
+          "#64748B",
+          "#94A3B8",
+          "#334155"
+        ],
+        "usage": {
+          "rand_value": "#D4AF37",
+          "bottles": "#E2E8F0"
+        }
+      },
+      "semantic": {
+        "success": "#10B981",
+        "warning": "#F59E0B",
+        "error": "#EF4444",
+        "gold_glow": "0 0 20px -5px rgba(212, 175, 55, 0.3)"
+      }
+    },
+    "layout": {
+      "container": "max-w-7xl mx-auto px-6 md:px-8",
+      "radius": "0.5rem",
+      "spacing": {
+        "section": "py-12 md:py-16",
+        "component": "p-6 md:p-8"
+      },
+      "grids": {
+        "dashboard_overview": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6",
+        "bento_grid": "grid grid-cols-1 md:grid-cols-8 lg:grid-cols-12 gap-6"
+      }
+    },
+    "visual_enhancers": {
+      "shadows": {
+        "card": "0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.3)",
+        "glow": "0 0 15px rgba(212, 175, 55, 0.15)"
+      },
+      "borders": {
+        "subtle": "border border-white/5",
+        "active": "border border-primary/50"
+      },
+      "glassmorphism": "bg-black/40 backdrop-blur-md border border-white/10"
+    }
+  },
+  "components": {
+    "Login": {
+      "path": "/app/frontend/src/pages/Login.js",
+      "bg_image": "https://images.unsplash.com/photo-1761437855598-011cf89b2ad4?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1MDZ8MHwxfHNlYXJjaHwxfHxibGFjayUyMGdvbGQlMjBhYnN0cmFjdCUyMHRleHR1cmUlMjBiYWNrZ3JvdW5kfGVufDB8fHx8MTc3MDM5NjQ1OXww&ixlib=rb-4.1.0&q=85",
+      "instructions": "Split screen layout. Left side: dark background with the gold abstract image overlaid (opacity 40%). Right side: clean login form. Gold primary button."
+    },
+    "Overview": {
+      "path": "/app/frontend/src/pages/Overview.js",
+      "layout": "Bento Grid Mode B",
+      "features": [
+        "KPI Cards (Total Sales, Total Bottles, Top Ambassador)",
+        "Mini Leaderboard (Top 3 only, gold/silver/bronze badges)",
+        "Sales Trend Chart (Area chart with gold gradient fill)"
+      ]
+    },
+    "Leaderboard": {
+      "path": "/app/frontend/src/pages/Leaderboard.js",
+      "layout": "Single Column Table Card",
+      "features": [
+        "Toggle Switch (Rand Value vs Bottles) - Custom styled with gold active state",
+        "Data Table with sorting",
+        "Row highlighting for Top 3"
+      ]
+    },
+    "AmbassadorProfiles": {
+      "path": "/app/frontend/src/pages/AmbassadorProfiles.js",
+      "layout": "Two Column (List Left, Details Right)",
+      "features": [
+        "Selectable list of ambassadors",
+        "Profile Header with performance badges",
+        "Personal Trend Chart"
+      ]
+    },
+    "WeeklyComparison": {
+      "path": "/app/frontend/src/pages/WeeklyComparison.js",
+      "layout": "Grid Cards",
+      "features": [
+        "Comparison Cards (This Week vs Last Week)",
+        "Delta indicators (Green arrow up, Red arrow down)",
+        "Bar Chart: Side-by-side comparison"
+      ]
+    },
+    "DataInput": {
+      "path": "/app/frontend/src/pages/DataInput.js",
+      "layout": "Centered Form Card",
+      "features": [
+        "Paste-friendly text area or editable table",
+        "Validation feedback",
+        "Submit button with loading state"
+      ]
+    },
+    "Settings": {
+      "path": "/app/frontend/src/pages/Settings.js",
+      "layout": "Tabs Layout",
+      "features": [
+        "Ambassador Management",
+        "Bottle/Price Management"
+      ]
+    },
+    "Sidebar": {
+      "path": "/app/frontend/src/components/Sidebar.js",
+      "style": "Vertical fixed sidebar. Dark glass effect. Active link has left gold border strip."
+    }
+  },
+  "motion": {
+    "instructions": "Use framer-motion for smooth page transitions and card entry.",
+    "variants": {
+      "container": {
+        "hidden": { "opacity": 0 },
+        "show": {
+          "opacity": 1,
+          "transition": { "staggerChildren": 0.1 }
+        }
+      },
+      "item": {
+        "hidden": { "y": 20, "opacity": 0 },
+        "show": { "y": 0, "opacity": 1 }
+      }
+    }
+  },
+  "instructions_to_main_agent": [
+    "Install 'recharts' for charts: `npm install recharts`",
+    "Install 'framer-motion' for animations: `npm install framer-motion`",
+    "Install 'lucide-react' for icons if not present.",
+    "Update `tailwind.config.js` with the specific HSL color values provided in the design system.",
+    "Use the 'Outfit' font for all headings and 'Inter' for body text.",
+    "For Charts: Use <ResponsiveContainer> to ensure they fit the bento grid cells.",
+    "Use the provided image URL for the Login page background.",
+    "Ensure all cards have the subtle gold glow effect on hover: `hover:shadow-[0_0_15px_rgba(212,175,55,0.1)]` and `hover:border-primary/30`.",
+    "Create a `Layout.js` component that wraps pages with the Sidebar and main content area."
+  ],
+  "universal_guidelines": [
+    "Dark colors look good when used independently without gradients. DO NOT use dark colors as gradients",
+    "Don't make generic centered layouts, simplistic gradients, and uniform styling.",
+    "Create depth through layered design elements with z-index hierarchy",
+    "Use glass-morphism effects with backdrop filters (12-24px blur)",
+    "You MUST NOT apply universal transition. Eg: transition: all.",
+    "Every interaction needs micro-animations - hover states, transitions.",
+    "Use 2-3x more spacing than feels comfortable."
+  ]
+}
