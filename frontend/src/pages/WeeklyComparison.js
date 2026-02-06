@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { TrendingUp, TrendingDown, AlertCircle, Award } from 'lucide-react';
+import { TrendingUp, TrendingDown, AlertCircle, Award, Download } from 'lucide-react';
 import { getWeeklyComparison } from '../utils/api';
 import { getMondayOfWeek, formatCurrency } from '../utils/dates';
+import { exportToCSV, prepareComparisonExport } from '../utils/export';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 
