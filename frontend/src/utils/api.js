@@ -115,10 +115,10 @@ export const getOverviewAnalytics = async (weekStartDate) => {
   return response.data;
 };
 
-export const getLeaderboard = async (weekStartDate, rankBy = 'value') => {
+export const getLeaderboard = async (weekStartDate, rankBy = 'value', scheduledOnly = false) => {
   const response = await axios.get(`${API}/analytics/leaderboard`, {
     headers: getAuthHeaders(),
-    params: { week_start_date: weekStartDate, rank_by: rankBy }
+    params: { week_start_date: weekStartDate, rank_by: rankBy, scheduled_only: scheduledOnly }
   });
   return response.data;
 };
