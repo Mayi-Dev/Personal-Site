@@ -230,6 +230,7 @@ const Settings = () => {
         <TabsList className="bg-card border border-white/5">
           <TabsTrigger value="ambassadors" data-testid="ambassadors-tab">Ambassadors</TabsTrigger>
           <TabsTrigger value="bottles" data-testid="bottles-tab">Bottles</TabsTrigger>
+          <TabsTrigger value="schedules" data-testid="schedules-tab">Schedules</TabsTrigger>
         </TabsList>
 
         {/* Ambassadors Tab */}
