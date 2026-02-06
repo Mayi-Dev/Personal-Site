@@ -1,0 +1,467 @@
+import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { Plus, Edit, Trash2, Save } from 'lucide-react';
+import { 
+  getAmbassadors, 
+  createAmbassador, 
+  updateAmbassador, 
+  deleteAmbassador,
+  getBottles,
+  createBottle,
+  updateBottle,
+  deleteBottle
+} from '../utils/api';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { toast } from 'sonner';
+
+const Settings = () => {
+  const [ambassadors, setAmbassadors] = useState([]);
+  const [bottles, setBottles] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [editingAmbassador, setEditingAmbassador] = useState(null);
+  const [editingBottle, setEditingBottle] = useState(null);
+  const [showAmbassadorDialog, setShowAmbassadorDialog] = useState(false);
+  const [showBottleDialog, setShowBottleDialog] = useState(false);
+
+  const [ambassadorForm, setAmbassadorForm] = useState({
+    name: '',
+    role: 'Promoter',
+    target_bottles_weekly: 50,
+    target_value_weekly: 45000
+  });
+
+  const [bottleForm, setBottleForm] = useState({
+    bottle_name: '',
+    category: 'Champagne',
+    default_price_zar: 1000
+  });
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const [ambassadorsData, bottlesData] = await Promise.all([
+        getAmbassadors(),
+        getBottles()
+      ]);
+      setAmbassadors(ambassadorsData);
+      setBottles(bottlesData);
+    } catch (error) {
+      toast.error('Failed to load settings');
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSaveAmbassador = async (e) => {
+    e.preventDefault();
+    try {
+      if (editingAmbassador) {
+        await updateAmbassador(editingAmbassador.ambassador_id, ambassadorForm);
+        toast.success('Ambassador updated');
+      } else {
+        await createAmbassador(ambassadorForm);
+        toast.success('Ambassador created');
+      }
+      setShowAmbassadorDialog(false);
+      setEditingAmbassador(null);
+      setAmbassadorForm({ name: '', role: 'Promoter', target_bottles_weekly: 50, target_value_weekly: 45000 });
+      fetchData();
+    } catch (error) {
+      toast.error('Failed to save ambassador');
+      console.error(error);
+    }
+  };
+
+  const handleDeleteAmbassador = async (ambassadorId) => {
+    if (!window.confirm('Are you sure you want to delete this ambassador?')) return;
+    try {
+      await deleteAmbassador(ambassadorId);
+      toast.success('Ambassador deleted');
+      fetchData();
+    } catch (error) {
+      toast.error('Failed to delete ambassador');
+      console.error(error);
+    }
+  };
+
+  const handleSaveBottle = async (e) => {
+    e.preventDefault();
+    try {
+      if (editingBottle) {
+        await updateBottle(editingBottle.bottle_id, bottleForm);
+        toast.success('Bottle updated');
+      } else {
+        await createBottle(bottleForm);
+        toast.success('Bottle created');
+      }
+      setShowBottleDialog(false);
+      setEditingBottle(null);
+      setBottleForm({ bottle_name: '', category: 'Champagne', default_price_zar: 1000 });
+      fetchData();
+    } catch (error) {
+      toast.error('Failed to save bottle');
+      console.error(error);
+    }
+  };
+
+  const handleDeleteBottle = async (bottleId) => {
+    if (!window.confirm('Are you sure you want to delete this bottle?')) return;
+    try {
+      await deleteBottle(bottleId);
+      toast.success('Bottle deleted');
+      fetchData();
+    } catch (error) {
+      toast.error('Failed to delete bottle');
+      console.error(error);
+    }
+  };
+
+  const openAmbassadorDialog = (ambassador = null) => {
+    if (ambassador) {
+      setEditingAmbassador(ambassador);
+      setAmbassadorForm({
+        name: ambassador.name,
+        role: ambassador.role,
+        target_bottles_weekly: ambassador.target_bottles_weekly,
+        target_value_weekly: ambassador.target_value_weekly
+      });
+    } else {
+      setEditingAmbassador(null);
+      setAmbassadorForm({ name: '', role: 'Promoter', target_bottles_weekly: 50, target_value_weekly: 45000 });
+    }
+    setShowAmbassadorDialog(true);
+  };
+
+  const openBottleDialog = (bottle = null) => {
+    if (bottle) {
+      setEditingBottle(bottle);
+      setBottleForm({
+        bottle_name: bottle.bottle_name,
+        category: bottle.category,
+        default_price_zar: bottle.default_price_zar
+      });
+    } else {
+      setEditingBottle(null);
+      setBottleForm({ bottle_name: '', category: 'Champagne', default_price_zar: 1000 });
+    }
+    setShowBottleDialog(true);
+  };
+
+  return (
+    <div className="min-h-screen p-8" data-testid="settings-page">
+      {/* Header */}
+      <div className="mb-8">
+        <h1 className="text-4xl font-outfit font-bold text-foreground mb-2" data-testid="settings-title">
+          Settings
+        </h1>
+        <p className="text-muted-foreground">Manage ambassadors and bottles</p>
+      </div>
+
+      <Tabs defaultValue="ambassadors" className="space-y-6">
+        <TabsList className="bg-card border border-white/5">
+          <TabsTrigger value="ambassadors" data-testid="ambassadors-tab">Ambassadors</TabsTrigger>
+          <TabsTrigger value="bottles" data-testid="bottles-tab">Bottles</TabsTrigger>
+        </TabsList>
+
+        {/* Ambassadors Tab */}
+        <TabsContent value="ambassadors">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-card p-6 rounded-lg border border-white/5"
+          >
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-xl font-semibold text-foreground">Manage Ambassadors</h2>
+              <Dialog open={showAmbassadorDialog} onOpenChange={setShowAmbassadorDialog}>
+                <DialogTrigger asChild>
+                  <Button 
+                    onClick={() => openAmbassadorDialog()}
+                    data-testid="add-ambassador-button"
+                    className="bg-primary text-primary-foreground hover:bg-primary/90"
+                  >
+                    <Plus size={16} className="mr-2" />
+                    Add Ambassador
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="bg-card border-white/10">
+                  <DialogHeader>
+                    <DialogTitle className="text-foreground">
+                      {editingAmbassador ? 'Edit Ambassador' : 'Add Ambassador'}
+                    </DialogTitle>
+                  </DialogHeader>
+                  <form onSubmit={handleSaveAmbassador} className="space-y-4">
+                    <div>
+                      <Label htmlFor="amb-name">Name</Label>
+                      <Input
+                        id="amb-name"
+                        data-testid="ambassador-name-input"
+                        value={ambassadorForm.name}
+                        onChange={(e) => setAmbassadorForm({ ...ambassadorForm, name: e.target.value })}
+                        required
+                        className="bg-background border-white/10"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="amb-role">Role</Label>
+                      <Select 
+                        value={ambassadorForm.role} 
+                        onValueChange={(value) => setAmbassadorForm({ ...ambassadorForm, role: value })}
+                      >
+                        <SelectTrigger className="bg-background border-white/10" data-testid="ambassador-role-select">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Promoter">Promoter</SelectItem>
+                          <SelectItem value="Host">Host</SelectItem>
+                          <SelectItem value="Influencer">Influencer</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label htmlFor="amb-bottles">Weekly Bottles Target</Label>
+                      <Input
+                        id="amb-bottles"
+                        data-testid="ambassador-bottles-input"
+                        type="number"
+                        value={ambassadorForm.target_bottles_weekly}
+                        onChange={(e) => setAmbassadorForm({ ...ambassadorForm, target_bottles_weekly: parseInt(e.target.value) })}
+                        required
+                        className="bg-background border-white/10"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="amb-value">Weekly Value Target (ZAR)</Label>
+                      <Input
+                        id="amb-value"
+                        data-testid="ambassador-value-input"
+                        type="number"
+                        value={ambassadorForm.target_value_weekly}
+                        onChange={(e) => setAmbassadorForm({ ...ambassadorForm, target_value_weekly: parseFloat(e.target.value) })}
+                        required
+                        className="bg-background border-white/10"
+                      />
+                    </div>
+                    <Button type="submit" data-testid="save-ambassador-button" className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
+                      <Save size={16} className="mr-2" />
+                      Save Ambassador
+                    </Button>
+                  </form>
+                </DialogContent>
+              </Dialog>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="border-b border-white/5">
+                  <tr>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-foreground">Name</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-foreground">Role</th>
+                    <th className="px-4 py-3 text-right text-sm font-semibold text-foreground">Bottles Target</th>
+                    <th className="px-4 py-3 text-right text-sm font-semibold text-foreground">Value Target</th>
+                    <th className="px-4 py-3 text-center text-sm font-semibold text-foreground">Status</th>
+                    <th className="px-4 py-3 text-right text-sm font-semibold text-foreground">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5">
+                  {loading ? (
+                    <tr>
+                      <td colSpan="6" className="px-4 py-8 text-center text-muted-foreground">
+                        Loading...
+                      </td>
+                    </tr>
+                  ) : ambassadors.length === 0 ? (
+                    <tr>
+                      <td colSpan="6" className="px-4 py-8 text-center text-muted-foreground">
+                        No ambassadors found
+                      </td>
+                    </tr>
+                  ) : (
+                    ambassadors.map((ambassador) => (
+                      <tr key={ambassador.ambassador_id} data-testid={`ambassador-row-${ambassador.name.replace(/\s/g, '-').toLowerCase()}`} className="hover:bg-background/50">
+                        <td className="px-4 py-3 text-foreground">{ambassador.name}</td>
+                        <td className="px-4 py-3 text-muted-foreground">{ambassador.role}</td>
+                        <td className="px-4 py-3 text-right text-muted-foreground">{ambassador.target_bottles_weekly}</td>
+                        <td className="px-4 py-3 text-right text-muted-foreground">R {ambassador.target_value_weekly.toLocaleString()}</td>
+                        <td className="px-4 py-3 text-center">
+                          <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs ${
+                            ambassador.active ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'
+                          }`}>
+                            {ambassador.active ? 'Active' : 'Inactive'}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <div className="flex justify-end gap-2">
+                            <button
+                              onClick={() => openAmbassadorDialog(ambassador)}
+                              data-testid={`edit-ambassador-${ambassador.name.replace(/\s/g, '-').toLowerCase()}`}
+                              className="p-2 hover:bg-background rounded text-primary"
+                            >
+                              <Edit size={16} />
+                            </button>
+                            <button
+                              onClick={() => handleDeleteAmbassador(ambassador.ambassador_id)}
+                              data-testid={`delete-ambassador-${ambassador.name.replace(/\s/g, '-').toLowerCase()}`}
+                              className="p-2 hover:bg-background rounded text-destructive"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </motion.div>
+        </TabsContent>
+
+        {/* Bottles Tab */}
+        <TabsContent value="bottles">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-card p-6 rounded-lg border border-white/5"
+          >
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-xl font-semibold text-foreground">Manage Bottles</h2>
+              <Dialog open={showBottleDialog} onOpenChange={setShowBottleDialog}>
+                <DialogTrigger asChild>
+                  <Button 
+                    onClick={() => openBottleDialog()}
+                    data-testid="add-bottle-button"
+                    className="bg-primary text-primary-foreground hover:bg-primary/90"
+                  >
+                    <Plus size={16} className="mr-2" />
+                    Add Bottle
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="bg-card border-white/10">
+                  <DialogHeader>
+                    <DialogTitle className="text-foreground">
+                      {editingBottle ? 'Edit Bottle' : 'Add Bottle'}
+                    </DialogTitle>
+                  </DialogHeader>
+                  <form onSubmit={handleSaveBottle} className="space-y-4">
+                    <div>
+                      <Label htmlFor="bottle-name">Bottle Name</Label>
+                      <Input
+                        id="bottle-name"
+                        data-testid="bottle-name-input"
+                        value={bottleForm.bottle_name}
+                        onChange={(e) => setBottleForm({ ...bottleForm, bottle_name: e.target.value })}
+                        required
+                        className="bg-background border-white/10"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="bottle-category">Category</Label>
+                      <Select 
+                        value={bottleForm.category} 
+                        onValueChange={(value) => setBottleForm({ ...bottleForm, category: value })}
+                      >
+                        <SelectTrigger className="bg-background border-white/10" data-testid="bottle-category-select">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Champagne">Champagne</SelectItem>
+                          <SelectItem value="Tequila">Tequila</SelectItem>
+                          <SelectItem value="Whiskey">Whiskey</SelectItem>
+                          <SelectItem value="Vodka">Vodka</SelectItem>
+                          <SelectItem value="Other">Other</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label htmlFor="bottle-price">Default Price (ZAR)</Label>
+                      <Input
+                        id="bottle-price"
+                        data-testid="bottle-price-input"
+                        type="number"
+                        step="0.01"
+                        value={bottleForm.default_price_zar}
+                        onChange={(e) => setBottleForm({ ...bottleForm, default_price_zar: parseFloat(e.target.value) })}
+                        required
+                        className="bg-background border-white/10"
+                      />
+                    </div>
+                    <Button type="submit" data-testid="save-bottle-button" className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
+                      <Save size={16} className="mr-2" />
+                      Save Bottle
+                    </Button>
+                  </form>
+                </DialogContent>
+              </Dialog>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="border-b border-white/5">
+                  <tr>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-foreground">Bottle Name</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-foreground">Category</th>
+                    <th className="px-4 py-3 text-right text-sm font-semibold text-foreground">Default Price</th>
+                    <th className="px-4 py-3 text-right text-sm font-semibold text-foreground">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5">
+                  {loading ? (
+                    <tr>
+                      <td colSpan="4" className="px-4 py-8 text-center text-muted-foreground">
+                        Loading...
+                      </td>
+                    </tr>
+                  ) : bottles.length === 0 ? (
+                    <tr>
+                      <td colSpan="4" className="px-4 py-8 text-center text-muted-foreground">
+                        No bottles found
+                      </td>
+                    </tr>
+                  ) : (
+                    bottles.map((bottle) => (
+                      <tr key={bottle.bottle_id} data-testid={`bottle-row-${bottle.bottle_name.replace(/\s/g, '-').toLowerCase()}`} className="hover:bg-background/50">
+                        <td className="px-4 py-3 text-foreground">{bottle.bottle_name}</td>
+                        <td className="px-4 py-3 text-muted-foreground">{bottle.category}</td>
+                        <td className="px-4 py-3 text-right text-muted-foreground">R {bottle.default_price_zar.toLocaleString()}</td>
+                        <td className="px-4 py-3 text-right">
+                          <div className="flex justify-end gap-2">
+                            <button
+                              onClick={() => openBottleDialog(bottle)}
+                              data-testid={`edit-bottle-${bottle.bottle_name.replace(/\s/g, '-').toLowerCase()}`}
+                              className="p-2 hover:bg-background rounded text-primary"
+                            >
+                              <Edit size={16} />
+                            </button>
+                            <button
+                              onClick={() => handleDeleteBottle(bottle.bottle_id)}
+                              data-testid={`delete-bottle-${bottle.bottle_name.replace(/\s/g, '-').toLowerCase()}`}
+                              className="p-2 hover:bg-background rounded text-destructive"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </motion.div>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+};
+
+export default Settings;
