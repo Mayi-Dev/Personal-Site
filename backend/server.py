@@ -302,7 +302,8 @@ async def get_sales_entries(week_start_date: Optional[str] = None, current_user:
     if week_start_date:
         query["week_start_date"] = week_start_date
     
-    entries = await db.weekly_sales_entries.find(query, {"_id": 0}).to_list(10000)
+    # Limit to 1000 entries to prevent performance issues
+    entries = await db.weekly_sales_entries.find(query, {"_id": 0}).limit(1000).to_list(None)
     return entries
 
 @api_router.delete("/sales-entries/{entry_id}")
