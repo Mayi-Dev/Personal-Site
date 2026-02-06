@@ -555,6 +555,13 @@ async def get_ambassador_profile(ambassador_id: str, current_user: User = Depend
         {"_id": 0}
     ).to_list(10000)
     
+    # Get schedule history
+    schedules = await db.shift_schedules.find(
+        {"ambassador_id": ambassador_id},
+        {"_id": 0}
+    ).to_list(10000)
+    schedule_map = {s["week_start_date"]: s["shifts_scheduled"] for s in schedules}
+    
     # Group by week
     week_stats = {}
     for entry in entries:
@@ -570,32 +577,43 @@ async def get_ambassador_profile(ambassador_id: str, current_user: User = Depend
     
     trends = []
     for week in sorted_weeks:
+        shifts = schedule_map.get(week, 0)
+        value = week_stats[week]["value"]
+        bottles = week_stats[week]["bottles"]
         trends.append({
             "week": week,
-            "value": week_stats[week]["value"],
-            "bottles": week_stats[week]["bottles"]
+            "value": value,
+            "bottles": bottles,
+            "shifts": shifts,
+            "value_per_shift": (value / shifts) if shifts > 0 else 0,
+            "bottles_per_shift": (bottles / shifts) if shifts > 0 else 0
         })
     
     # Calculate best week
     best_week = None
     if week_stats:
         best_week_date = max(week_stats, key=lambda x: week_stats[x]["value"])
+        shifts_best = schedule_map.get(best_week_date, 0)
         best_week = {
             "week": best_week_date,
             "value": week_stats[best_week_date]["value"],
-            "bottles": week_stats[best_week_date]["bottles"]
+            "bottles": week_stats[best_week_date]["bottles"],
+            "shifts": shifts_best
         }
     
     # Get current week stats
     latest_week = sorted_weeks[-1] if sorted_weeks else None
     current_stats = week_stats.get(latest_week, {"value": 0, "bottles": 0}) if latest_week else {"value": 0, "bottles": 0}
+    current_shifts = schedule_map.get(latest_week, 0) if latest_week else 0
     
     return {
         "ambassador": ambassador,
         "current_week_value": current_stats["value"],
         "current_week_bottles": current_stats["bottles"],
+        "current_week_shifts": current_shifts,
         "trends": trends,
-        "best_week": best_week
+        "best_week": best_week,
+        "schedule_history": schedules
     }
 
 @api_router.get("/analytics/comparison")
