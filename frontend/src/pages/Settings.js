@@ -519,6 +519,87 @@ const Settings = () => {
             </div>
           </motion.div>
         </TabsContent>
+
+        {/* Schedules Tab */}
+        <TabsContent value="schedules">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-card p-6 rounded-lg border border-white/5"
+          >
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-xl font-semibold text-foreground">Manage Weekly Schedules</h2>
+              <div className="flex items-center gap-4">
+                <Select value={selectedWeekForSchedule} onValueChange={setSelectedWeekForSchedule}>
+                  <SelectTrigger className="w-64 bg-background border-white/10" data-testid="schedule-week-selector">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Array.from({ length: 8 }, (_, i) => {
+                      const date = new Date();
+                      date.setDate(date.getDate() - (i * 7));
+                      const monday = getMondayOfWeek(date);
+                      return (
+                        <SelectItem key={monday} value={monday}>
+                          Week of {new Date(monday).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                        </SelectItem>
+                      );
+                    })}
+                  </SelectContent>
+                </Select>
+                <Button 
+                  onClick={handleSaveSchedules}
+                  data-testid="save-schedules-button"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90"
+                >
+                  <Save size={16} className="mr-2" />
+                  Save Schedules
+                </Button>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground mb-4">
+                Set the number of shifts scheduled for each ambassador this week. Set to 0 or leave empty for unscheduled.
+              </p>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {loading ? (
+                  <p className="text-muted-foreground">Loading...</p>
+                ) : ambassadors.length === 0 ? (
+                  <p className="text-muted-foreground">No ambassadors found</p>
+                ) : (
+                  ambassadors.filter(a => a.active).map((ambassador) => (
+                    <div 
+                      key={ambassador.ambassador_id}
+                      data-testid={`schedule-row-${ambassador.name.replace(/\s/g, '-').toLowerCase()}`}
+                      className="bg-background p-4 rounded-lg border border-white/5 flex items-center justify-between"
+                    >
+                      <div className="flex-1">
+                        <p className="font-medium text-foreground">{ambassador.name}</p>
+                        <p className="text-xs text-muted-foreground">{ambassador.role}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Calendar size={16} className="text-muted-foreground" />
+                        <Input
+                          type="number"
+                          min="0"
+                          max="7"
+                          data-testid={`shifts-input-${ambassador.name.replace(/\s/g, '-').toLowerCase()}`}
+                          value={scheduleShifts[ambassador.ambassador_id] || 0}
+                          onChange={(e) => handleScheduleChange(ambassador.ambassador_id, parseInt(e.target.value) || 0)}
+                          className="w-20 bg-card border-white/10 text-center"
+                          placeholder="0"
+                        />
+                        <span className="text-sm text-muted-foreground">shifts</span>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </motion.div>
+        </TabsContent>
       </Tabs>
     </div>
   );
