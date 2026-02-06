@@ -531,6 +531,10 @@ const Settings = () => {
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-xl font-semibold text-foreground">Manage Weekly Schedules</h2>
               <div className="flex items-center gap-4">
+                <BulkScheduleImport 
+                  ambassadors={ambassadors}
+                  onSuccess={fetchSchedules}
+                />
                 <Select value={selectedWeekForSchedule} onValueChange={setSelectedWeekForSchedule}>
                   <SelectTrigger className="w-64 bg-background border-white/10" data-testid="schedule-week-selector">
                     <SelectValue />
