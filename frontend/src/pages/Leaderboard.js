@@ -39,6 +39,9 @@ const Leaderboard = () => {
     amb.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const scheduledAmbassadors = filteredLeaderboard.filter(amb => amb.is_scheduled);
+  const unscheduledAmbassadors = filteredLeaderboard.filter(amb => !amb.is_scheduled);
+
   const getRankBadge = (rank) => {
     if (rank === 1) return 'bg-primary text-primary-foreground';
     if (rank === 2) return 'bg-gray-400 text-gray-900';
