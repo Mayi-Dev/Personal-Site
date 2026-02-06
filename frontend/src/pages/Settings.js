@@ -25,11 +25,14 @@ import { toast } from 'sonner';
 const Settings = () => {
   const [ambassadors, setAmbassadors] = useState([]);
   const [bottles, setBottles] = useState([]);
+  const [schedules, setSchedules] = useState([]);
+  const [selectedWeekForSchedule, setSelectedWeekForSchedule] = useState(getMondayOfWeek());
   const [loading, setLoading] = useState(true);
   const [editingAmbassador, setEditingAmbassador] = useState(null);
   const [editingBottle, setEditingBottle] = useState(null);
   const [showAmbassadorDialog, setShowAmbassadorDialog] = useState(false);
   const [showBottleDialog, setShowBottleDialog] = useState(false);
+  const [scheduleShifts, setScheduleShifts] = useState({});
 
   const [ambassadorForm, setAmbassadorForm] = useState({
     name: '',
@@ -48,6 +51,12 @@ const Settings = () => {
     fetchData();
   }, []);
 
+  useEffect(() => {
+    if (selectedWeekForSchedule) {
+      fetchSchedules();
+    }
+  }, [selectedWeekForSchedule]);
+
   const fetchData = async () => {
     setLoading(true);
     try {
@@ -62,6 +71,22 @@ const Settings = () => {
       console.error(error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchSchedules = async () => {
+    try {
+      const data = await getSchedules(selectedWeekForSchedule);
+      setSchedules(data);
+      
+      // Initialize schedule shifts
+      const shifts = {};
+      data.forEach(schedule => {
+        shifts[schedule.ambassador_id] = schedule.shifts_scheduled;
+      });
+      setScheduleShifts(shifts);
+    } catch (error) {
+      console.error('Failed to load schedules:', error);
     }
   };
 
