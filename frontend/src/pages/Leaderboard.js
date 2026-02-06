@@ -350,10 +350,16 @@ const Leaderboard = () => {
                       <td className="px-6 py-4 text-right">
                         <p className="font-medium text-foreground">{ambassador.bottles_week}</p>
                         <p className="text-xs text-muted-foreground">of {ambassador.target_bottles_weekly}</p>
+                        {ambassador.bottles_per_shift > 0 && (
+                          <p className="text-xs text-primary">{ambassador.bottles_per_shift.toFixed(1)}/shift</p>
+                        )}
                       </td>
                       <td className="px-6 py-4 text-right">
                         <p className="font-medium text-foreground">{formatCurrency(ambassador.value_week)}</p>
                         <p className="text-xs text-muted-foreground">{formatCurrency(ambassador.target_value_weekly)}</p>
+                        {ambassador.value_per_shift > 0 && (
+                          <p className="text-xs text-primary">{formatCurrency(ambassador.value_per_shift)}/shift</p>
+                        )}
                       </td>
                       <td className="px-6 py-4">
                         <div className="space-y-2">
