@@ -16,6 +16,7 @@ const Sidebar = () => {
     { to: '/leaderboard', icon: Trophy, label: 'Leaderboard' },
     { to: '/ambassadors', icon: Users, label: 'Ambassadors' },
     { to: '/comparison', icon: ArrowLeftRight, label: 'Comparison' },
+    { to: '/historical', icon: GitCompare, label: 'Historical' },
     { to: '/data-input', icon: Upload, label: 'Data Input' },
     { to: '/settings', icon: Settings, label: 'Settings' },
   ];
