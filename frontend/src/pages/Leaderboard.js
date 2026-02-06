@@ -14,17 +14,18 @@ const Leaderboard = () => {
   const [selectedWeek, setSelectedWeek] = useState(getMondayOfWeek());
   const [rankBy, setRankBy] = useState('value');
   const [searchTerm, setSearchTerm] = useState('');
+  const [scheduledOnly, setScheduledOnly] = useState(false);
   const [leaderboard, setLeaderboard] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchLeaderboard();
-  }, [selectedWeek, rankBy]);
+  }, [selectedWeek, rankBy, scheduledOnly]);
 
   const fetchLeaderboard = async () => {
     setLoading(true);
     try {
-      const data = await getLeaderboard(selectedWeek, rankBy);
+      const data = await getLeaderboard(selectedWeek, rankBy, scheduledOnly);
       setLeaderboard(data);
     } catch (error) {
       toast.error('Failed to load leaderboard');
