@@ -460,11 +460,11 @@ async def get_leaderboard(week_start_date: str, rank_by: str = "value", schedule
         ).to_list(1000)
         schedules = {s["ambassador_id"]: s["shifts_scheduled"] for s in schedule_list}
     
-    # Get entries for the week
+    # Get entries for the week with projection for only needed fields
     entries = await db.weekly_sales_entries.find(
         {"week_start_date": week_start_date},
-        {"_id": 0}
-    ).to_list(10000)
+        {"_id": 0, "ambassador_id": 1, "total_value_zar": 1, "quantity": 1}
+    ).to_list(None)
     
     # Calculate per ambassador stats
     ambassador_stats = {}
