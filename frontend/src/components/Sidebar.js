@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Trophy, Users, ArrowLeftRight, Upload, Settings, LogOut } from 'lucide-react';
+import { LayoutDashboard, Trophy, Users, ArrowLeftRight, Upload, Settings, LogOut, GitCompare } from 'lucide-react';
 import { removeToken } from '../utils/auth';
 
 const Sidebar = () => {
