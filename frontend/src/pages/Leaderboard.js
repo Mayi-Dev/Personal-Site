@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Search, TrendingUp, TrendingDown } from 'lucide-react';
+import { Search, TrendingUp, TrendingDown, Download } from 'lucide-react';
 import { getLeaderboard } from '../utils/api';
 import { getMondayOfWeek, formatCurrency } from '../utils/dates';
+import { exportToCSV, prepareLeaderboardExport } from '../utils/export';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Input } from '../components/ui/input';
 import { Switch } from '../components/ui/switch';
 import { Label } from '../components/ui/label';
 import { Progress } from '../components/ui/progress';
+import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
 
 const Leaderboard = () => {
