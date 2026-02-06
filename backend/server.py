@@ -398,11 +398,11 @@ async def create_bulk_schedules(schedules: List[ShiftScheduleCreate], current_us
 # ============ Analytics Routes ============
 @api_router.get("/analytics/overview")
 async def get_overview_analytics(week_start_date: str, current_user: User = Depends(get_current_user)):
-    # Get entries for the week
+    # Get entries for the week with projection for only needed fields
     entries = await db.weekly_sales_entries.find(
         {"week_start_date": week_start_date},
-        {"_id": 0}
-    ).to_list(10000)
+        {"_id": 0, "total_value_zar": 1, "quantity": 1, "ambassador_id": 1}
+    ).to_list(None)
     
     if not entries:
         return {
