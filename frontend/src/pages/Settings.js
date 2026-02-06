@@ -185,6 +185,37 @@ const Settings = () => {
     setShowBottleDialog(true);
   };
 
+  const handleScheduleChange = (ambassadorId, shifts) => {
+    setScheduleShifts(prev => ({
+      ...prev,
+      [ambassadorId]: shifts
+    }));
+  };
+
+  const handleSaveSchedules = async () => {
+    try {
+      const schedulesToSave = Object.entries(scheduleShifts)
+        .filter(([_, shifts]) => shifts > 0)
+        .map(([ambassadorId, shifts]) => ({
+          week_start_date: selectedWeekForSchedule,
+          ambassador_id: ambassadorId,
+          shifts_scheduled: parseInt(shifts)
+        }));
+
+      if (schedulesToSave.length === 0) {
+        toast.error('Please set at least one shift');
+        return;
+      }
+
+      await createBulkSchedules(schedulesToSave);
+      toast.success('Schedules saved successfully!');
+      fetchSchedules();
+    } catch (error) {
+      toast.error('Failed to save schedules');
+      console.error(error);
+    }
+  };
+
   return (
     <div className="min-h-screen p-8" data-testid="settings-page">
       {/* Header */}
