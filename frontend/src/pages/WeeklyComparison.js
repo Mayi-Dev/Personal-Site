@@ -37,6 +37,16 @@ const WeeklyComparison = () => {
     lastWeek: amb.previous_week.value
   })) || [];
 
+  const handleExport = () => {
+    if (!comparisonData?.comparison) {
+      toast.error('No data to export');
+      return;
+    }
+    const exportData = prepareComparisonExport(comparisonData.comparison);
+    exportToCSV(exportData, `weekly_comparison`);
+    toast.success('Comparison exported successfully!');
+  };
+
   return (
     <div className="min-h-screen p-8" data-testid="comparison-page">
       {/* Header */}
