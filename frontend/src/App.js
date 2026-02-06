@@ -71,6 +71,17 @@ function App() {
           />
           
           <Route
+            path="/historical"
+            element={
+              <ProtectedRoute>
+                <Layout>
+                  <HistoricalComparison />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          
+          <Route
             path="/data-input"
             element={
               <ProtectedRoute>
