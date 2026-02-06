@@ -58,23 +58,35 @@ const WeeklyComparison = () => {
           <p className="text-muted-foreground">Week-over-week performance analysis</p>
         </div>
 
-        <Select value={selectedWeek} onValueChange={setSelectedWeek}>
-          <SelectTrigger className="w-48 bg-card border-white/10" data-testid="week-selector">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {Array.from({ length: 8 }, (_, i) => {
-              const date = new Date();
-              date.setDate(date.getDate() - (i * 7));
-              const monday = getMondayOfWeek(date);
-              return (
-                <SelectItem key={monday} value={monday}>
-                  Week of {new Date(monday).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                </SelectItem>
-              );
-            })}
-          </SelectContent>
-        </Select>
+        <div className="flex items-center gap-4">
+          <Button 
+            onClick={handleExport}
+            data-testid="export-comparison-button"
+            variant="outline"
+            className="border-white/10 hover:bg-background"
+          >
+            <Download size={16} className="mr-2" />
+            Export CSV
+          </Button>
+          
+          <Select value={selectedWeek} onValueChange={setSelectedWeek}>
+            <SelectTrigger className="w-48 bg-card border-white/10" data-testid="week-selector">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {Array.from({ length: 8 }, (_, i) => {
+                const date = new Date();
+                date.setDate(date.getDate() - (i * 7));
+                const monday = getMondayOfWeek(date);
+                return (
+                  <SelectItem key={monday} value={monday}>
+                    Week of {new Date(monday).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                  </SelectItem>
+                );
+              })}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {/* Most Improved Banner */}
